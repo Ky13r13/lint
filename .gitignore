@@ -1,0 +1,13 @@
+# Compiled binaries
+/src/main
+*.o
+*.out
+
+# Build artifacts
+/build/
+*.i
+*.s
+
+# Editor files
+.vscode/
+*~
