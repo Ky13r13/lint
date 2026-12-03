@@ -70,4 +70,9 @@ QuantityCheck divide(
     Quantity b,
     Quantity *result
 );
+QuantityCheck power(
+    Quantity base,
+    int64_t exponent,
+    Quantity *result
+);
 #endif

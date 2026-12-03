@@ -207,4 +207,81 @@ QuantityCheck divide(
     *result = quantity_create(magnitude, dimension);
 
     return QUANTITY_OK;
+
+}
+
+QuantityCheck power(
+    Quantity base,
+    int64_t exponent,
+    Quantity *result
+)
+{
+    if (result == NULL) {
+        return QUANTITY_INVALID_ARGUMENT;
+    }
+
+    if (!isfinite(base.magnitude)) {
+        return QUANTITY_NUMERICAL_ERROR;
+    }
+
+    Dimension dimensionless = {0};
+
+    Quantity accumulator =
+    quantity_create(1.0, dimensionless);
+
+    if (exponent == 0) {
+
+        if (base.magnitude == 0.0) {
+            return QUANTITY_INVALID_ARGUMENT;
+        }
+
+        *result = accumulator;
+        return QUANTITY_OK;
+    }
+
+    uint64_t remaining;
+
+    if (exponent < 0) {
+
+        QuantityCheck status =
+        divide(accumulator, base, &base);
+
+        if (status != QUANTITY_OK) {
+            return status;
+        }
+
+        remaining = (uint64_t)(-(exponent + 1)) + 1;
+
+    } else {
+        remaining = (uint64_t)exponent;
+    }
+
+    while (remaining > 0) {
+
+        if (remaining & 1) {
+
+            QuantityCheck status =
+            multiply(accumulator, base, &accumulator);
+
+            if (status != QUANTITY_OK) {
+                return status;
+            }
+        }
+
+        remaining >>= 1;
+
+        if (remaining > 0) {
+
+            QuantityCheck status =
+            multiply(base, base, &base);
+
+            if (status != QUANTITY_OK) {
+                return status;
+            }
+        }
+    }
+
+    *result = accumulator;
+
+    return QUANTITY_OK;
 }
