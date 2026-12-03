@@ -35,9 +35,10 @@ typedef enum {
     QUANTITY_OK = 0,
     QUANTITY_DIMENSION_ERROR,
     QUANTITY_NUMERICAL_ERROR,
-    QUANTITY_INVALID_ARGUMENT
+    QUANTITY_INVALID_ARGUMENT,
+    QUANTITY_DIVISION_BY_ZERO,
+    QUANTITY_EXPONENT_OVERFLOW
 } QuantityCheck;
-
 
 // function declarations for the base
 // type, def name, var
@@ -47,6 +48,24 @@ Quantity quantity_create(double magnitude, Dimension dimension);
 bool dimension_equal(Dimension a, Dimension b);
 
 QuantityCheck add(
+    Quantity a,
+    Quantity b,
+    Quantity *result
+);
+
+QuantityCheck subtract(
+    Quantity a,
+    Quantity b,
+    Quantity *result
+);
+
+QuantityCheck multiply(
+    Quantity a,
+    Quantity b,
+    Quantity *result
+);
+
+QuantityCheck divide(
     Quantity a,
     Quantity b,
     Quantity *result
