@@ -1,3 +1,4 @@
+#include "precision.h"
 #include "quantity.h"
 #include <math.h>
 #include <stddef.h>
@@ -13,14 +14,17 @@ Quantity quantity_create(double magnitude, Dimension dimension)
     return q;
 }
 
+Dimension dimension_from_integers(const int64_t exponents[DIMCOUNT])
+{
+    Dimension d = rdim_zero();
+    for (int i = 0; i < DIMCOUNT; i++)
+        d.exponent[i].numerator = exponents[i];
+    return d;
+}
+
 bool dimension_equal(Dimension a, Dimension b)
 {
-    for(int i =0; i<DIMCOUNT; i++){
-        if (a.exponent[i] != b.exponent[i]){
-            return false;
-        }
-    }
-    return true;
+    return rdim_equal(a, b);
 }
 
 QuantityCheck add(
@@ -81,43 +85,6 @@ QuantityCheck subtract(
     return QUANTITY_OK;
 }
 
-static bool exponent_add(
-    int64_t a,
-    int64_t b,
-    int64_t *result
-)
-{
-    if (b > 0 && a > INT64_MAX - b) {
-        return false;
-    }
-
-    if (b < 0 && a < INT64_MIN - b) {
-        return false;
-    }
-
-    *result = a + b;
-
-    return true;
-}
-
-static bool exponent_subtract(
-    int64_t a,
-    int64_t b,
-    int64_t *result
-)
-{
-    if (b > 0 && a < INT64_MIN + b) {
-        return false;
-    }
-
-    if (b < 0 && a > INT64_MAX + b) {
-        return false;
-    }
-
-    *result = a - b;
-
-    return true;
-}
 QuantityCheck multiply(
     Quantity a,
     Quantity b,
@@ -132,18 +99,9 @@ QuantityCheck multiply(
         return QUANTITY_NUMERICAL_ERROR;
     }
 
-    Dimension dimension = {0};
-
-    for (int i = 0; i < DIMCOUNT; i++) {
-
-        if (!exponent_add(
-            a.dimension.exponent[i],
-            b.dimension.exponent[i],
-            &dimension.exponent[i])) {
-
-            return QUANTITY_EXPONENT_OVERFLOW;
-            }
-    }
+    Dimension dimension;
+    if (!rdim_add(a.dimension, b.dimension, &dimension))
+        return QUANTITY_EXPONENT_OVERFLOW;
 
     double magnitude = a.magnitude * b.magnitude;
 
@@ -181,18 +139,9 @@ QuantityCheck divide(
         return QUANTITY_DIVISION_BY_ZERO;
     }
 
-    Dimension dimension = {0};
-
-    for (int i = 0; i < DIMCOUNT; i++) {
-
-        if (!exponent_subtract(
-            a.dimension.exponent[i],
-            b.dimension.exponent[i],
-            &dimension.exponent[i])) {
-
-            return QUANTITY_EXPONENT_OVERFLOW;
-            }
-    }
+    Dimension dimension;
+    if (!rdim_subtract(a.dimension, b.dimension, &dimension))
+        return QUANTITY_EXPONENT_OVERFLOW;
 
     double magnitude = a.magnitude / b.magnitude;
 
@@ -224,7 +173,7 @@ QuantityCheck power(
         return QUANTITY_NUMERICAL_ERROR;
     }
 
-    Dimension dimensionless = {0};
+    Dimension dimensionless = rdim_zero();
 
     Quantity accumulator =
     quantity_create(1.0, dimensionless);

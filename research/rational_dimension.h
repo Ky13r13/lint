@@ -2,7 +2,16 @@
 #define RATIONAL_DIMENSION_H
 
 #include "rational.h"
-#include "../src/quantity.h"
+typedef enum {
+    MASS,
+    LENGTH,
+    TIME,
+    CURRENT,
+    TEMPERATURE,
+    NPARTICLES,
+    LUMINTENT,
+    DIMCOUNT
+} BaseDimension;
 
 typedef struct {
     Rational exponent[DIMCOUNT];

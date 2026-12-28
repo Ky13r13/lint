@@ -7,10 +7,10 @@
 
 static Dimension random_dimension(void)
 {
-    Dimension d = {0};
+    Dimension d = rdim_zero();
 
     for (int i = 0; i < DIMCOUNT; i++) {
-        d.exponent[i] = (rand() % 33) - 16;
+        d.exponent[i].numerator = (rand() % 33) - 16;
     }
 
     return d;
@@ -18,7 +18,7 @@ static Dimension random_dimension(void)
 
 static void test_randomized_algebra(void)
 {
-    Dimension zero = {0};
+    Dimension zero = rdim_zero();
 
     Quantity identity = quantity_create(1.0, zero);
 
@@ -36,9 +36,9 @@ static void test_randomized_algebra(void)
         assert(multiply(a, b, &r1) == QUANTITY_OK);
 
         for (int j = 0; j < DIMCOUNT; j++) {
-            assert(r1.dimension.exponent[j] ==
-            a.dimension.exponent[j] +
-            b.dimension.exponent[j]);
+            assert(r1.dimension.exponent[j].numerator ==
+            a.dimension.exponent[j].numerator +
+            b.dimension.exponent[j].numerator);
         }
 
         // Commutativity
@@ -72,19 +72,13 @@ static void test_randomized_algebra(void)
 }
 int main(void)
 {
-    Dimension zero = {0};
+    Dimension zero = rdim_zero();
 
-    Dimension mass = {
-        .exponent = {[MASS] = 1}
-    };
+    Dimension mass = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = 1});
 
-    Dimension length = {
-        .exponent = {[LENGTH] = 1}
-    };
+    Dimension length = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = 1});
 
-    Dimension time = {
-        .exponent = {[TIME] = 1}
-    };
+    Dimension time = dimension_from_integers((int64_t[DIMCOUNT]){[TIME] = 1});
 
     Quantity a = quantity_create(1.0, mass);
     Quantity b = quantity_create(1.0, length);
@@ -94,12 +88,10 @@ int main(void)
     Quantity r1, r2, temp, inverse;
 
     // Closure
-    Dimension expected = {
-        .exponent = {
+    Dimension expected = dimension_from_integers((int64_t[DIMCOUNT]){
             [MASS] = 1,
             [LENGTH] = 1
-        }
-    };
+        });
 
     assert(multiply(a, b, &r1) == QUANTITY_OK);
     assert(dimension_equal(r1.dimension, expected));

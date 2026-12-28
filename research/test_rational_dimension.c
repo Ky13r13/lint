@@ -62,12 +62,6 @@ int main(void)
     assert(rdim_equal(result, length));
 
     // Memory comparison
-    printf("Integer dimension size: %zu bytes\n",
-           sizeof(Dimension));
-
-    printf("Rational dimension size: %zu bytes\n",
-           sizeof(RationalDimension));
-
     printf("All rational dimension tests passed.\n");
 
     return 0;

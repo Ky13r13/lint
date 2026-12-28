@@ -4,21 +4,17 @@
 #include <float.h>
 int main(void)
 {
-    Dimension force_dim = {
-        .exponent = {
+    Dimension force_dim = dimension_from_integers((int64_t[DIMCOUNT]){
             [MASS] = 1,
             [LENGTH] = 1,
             [TIME] = -2
-        }
-    };
+        });
 
-    Dimension mass_dim = {
-        .exponent = {
+    Dimension mass_dim = dimension_from_integers((int64_t[DIMCOUNT]){
             [MASS] = 1
-        }
-    };
+        });
 
-    Dimension dimensionless = {0};
+    Dimension dimensionless = rdim_zero();
 
     Quantity a = quantity_create(98.1, force_dim);
     Quantity b = quantity_create(50.0, force_dim);

@@ -1,0 +1,5 @@
+# expect: dimension mismatch in '+'
+frame lab
+let p = [1,2,3]*m @frame lab
+let v = [1,0,0]*m/s @frame lab
+let bad = p + v

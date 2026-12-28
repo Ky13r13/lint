@@ -6,7 +6,7 @@
 
 int main(void)
 {
-    Dimension dim = {0};
+    Dimension dim = rdim_zero();
 
     Quantity max = quantity_create(DBL_MAX, dim);
     Quantity min = quantity_create(DBL_MIN, dim);
@@ -80,8 +80,8 @@ int main(void)
     assert(add(a, b, &intermediate) == QUANTITY_OK);
     assert(subtract(intermediate, a, &result) == QUANTITY_OK);
 
-    printf("Expected result: 1\n");
-    printf("Computed result: %.17g\n", result.magnitude);
+    assert(result.magnitude == 0.0);
+
     printf("All numerical boundary tests passed.\n");
 
     return 0;

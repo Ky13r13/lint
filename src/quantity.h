@@ -8,21 +8,10 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-typedef enum {
-    MASS,
-    LENGTH,
-    TIME,
-    CURRENT,
-    TEMPERATURE,
-    NPARTICLES,
-    LUMINTENT,
-    DIMCOUNT
-} BaseDimension;
+#include "../research/rational_dimension.h"
 
-
-typedef struct {
-    int64_t exponent[DIMCOUNT];
-} Dimension;
+typedef RationalDimension Dimension;
+Dimension dimension_from_integers(const int64_t exponents[DIMCOUNT]);
 
 typedef struct {
     double magnitude;

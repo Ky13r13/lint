@@ -1,0 +1,2 @@
+# expect: needs a dimensionless argument
+let x = sin(2*m)

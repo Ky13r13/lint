@@ -1,0 +1,2 @@
+# expect: positive integer literals
+let x = read(1.0000000000000001,3)

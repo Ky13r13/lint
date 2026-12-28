@@ -1,0 +1,19 @@
+let u = [1e-200,0,0]*m
+let v = [0,1e-200,0]*m
+let tiny_norm = norm(u)
+let tiny_angle = angle(u,v)
+let large_angle = angle([1e200,0,0],[0,1e200,0])
+let row = [1e16,1,-1e16]*A
+let current = dot(row,[1,1,1])
+let projected = row @ [1,0;1,1;1,0]
+let root = sqrt(4*K)
+let restored = root * root + K
+let dimensions = kg*m/s*A*K*mol*cd
+print tiny_norm
+print tiny_angle
+print large_angle
+print current
+print projected
+print root
+print restored
+print dimensions

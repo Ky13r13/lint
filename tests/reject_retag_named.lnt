@@ -1,0 +1,5 @@
+# expect: cannot retag frame
+frame lab
+frame body
+let p = [1,2,3]*m @frame lab
+let q = p @frame body

@@ -5,23 +5,15 @@
 
 int main(void)
 {
-    Dimension length = {
-        .exponent = {[LENGTH] = 1}
-    };
+    Dimension length = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = 1});
 
-    Dimension area = {
-        .exponent = {[LENGTH] = 2}
-    };
+    Dimension area = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = 2});
 
-    Dimension volume = {
-        .exponent = {[LENGTH] = 3}
-    };
+    Dimension volume = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = 3});
 
-    Dimension inverse_length = {
-        .exponent = {[LENGTH] = -1}
-    };
+    Dimension inverse_length = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = -1});
 
-    Dimension dimensionless = {0};
+    Dimension dimensionless = rdim_zero();
 
     Quantity x = quantity_create(2.0, length);
     Quantity zero = quantity_create(0.0, length);
@@ -63,9 +55,7 @@ int main(void)
     == QUANTITY_NUMERICAL_ERROR);
 
     // Dimensional overflow
-    Dimension extreme_dim = {
-        .exponent = {[LENGTH] = INT64_MAX}
-    };
+    Dimension extreme_dim = dimension_from_integers((int64_t[DIMCOUNT]){[LENGTH] = INT64_MAX});
 
     Quantity extreme =
     quantity_create(1.0, extreme_dim);
@@ -84,14 +74,14 @@ int main(void)
     assert(power(unit, INT64_MIN, &result)
     == QUANTITY_OK);
 
-    assert(result.dimension.exponent[LENGTH]
+    assert(result.dimension.exponent[LENGTH].numerator
     == INT64_MIN);
 
     // Maximum representable exponent
     assert(power(unit, INT64_MAX, &result)
     == QUANTITY_OK);
 
-    assert(result.dimension.exponent[LENGTH]
+    assert(result.dimension.exponent[LENGTH].numerator
     == INT64_MAX);
 
     printf("All exponentiation tests passed.\n");

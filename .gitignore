@@ -11,3 +11,8 @@
 # Editor files
 .vscode/
 *~
+
+/src/test_*
+!/src/test_*.c
+/research/test_*
+!/research/test_*.c

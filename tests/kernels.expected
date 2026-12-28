@@ -1,0 +1,16 @@
+tiny_norm [1x1] m
+  1e-200
+tiny_angle [1x1] 1
+  1.5708
+large_angle [1x1] 1
+  1.5708
+current [1x1] A
+  1
+projected [1x2] A
+  1 1
+root [1x1] K^(1/2)
+  2
+restored [1x1] K
+  5
+dimensions [1x1] kg m s^-1 A K mol cd
+  1

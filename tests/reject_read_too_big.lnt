@@ -1,0 +1,2 @@
+# expect: static storage bound
+let x = read(2000000, 3)

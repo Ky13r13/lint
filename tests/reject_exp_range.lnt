@@ -1,0 +1,2 @@
+# expect: rational dimension exponent out of range
+let x = ((m^2147483647)^2147483647)^4

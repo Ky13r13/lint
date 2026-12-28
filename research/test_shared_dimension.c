@@ -95,15 +95,6 @@ int main(void)
     assert(result.numerator[LENGTH] == 1);
     assert(result.denominator == 1);
 
-    printf("Integer dimension: %zu bytes\n",
-           sizeof(Dimension));
-
-    printf("Independent rational: %zu bytes\n",
-           sizeof(RationalDimension));
-
-    printf("Shared rational: %zu bytes\n",
-           sizeof(SharedRationalDimension));
-
     printf("All shared dimension tests passed.\n");
 
     return 0;

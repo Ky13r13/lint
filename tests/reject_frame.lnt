@@ -1,0 +1,6 @@
+# expect: frame mismatch in '+'
+frame lab
+frame body
+let p = [1,2,3]*m @frame lab
+let q = [1,2,3]*m @frame body
+let bad = p + q

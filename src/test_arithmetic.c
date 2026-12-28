@@ -6,26 +6,20 @@
 
 int main(void)
 {
-    Dimension mass_dim = {
-        .exponent = {[MASS] = 1}
-    };
+    Dimension mass_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = 1});
 
-    Dimension acceleration_dim = {
-        .exponent = {
+    Dimension acceleration_dim = dimension_from_integers((int64_t[DIMCOUNT]){
             [LENGTH] = 1,
             [TIME] = -2
-        }
-    };
+        });
 
-    Dimension force_dim = {
-        .exponent = {
+    Dimension force_dim = dimension_from_integers((int64_t[DIMCOUNT]){
             [MASS] = 1,
             [LENGTH] = 1,
             [TIME] = -2
-        }
-    };
+        });
 
-    Dimension dimensionless = {0};
+    Dimension dimensionless = rdim_zero();
 
     Quantity mass = quantity_create(10.0, mass_dim);
     Quantity acceleration =
@@ -83,18 +77,14 @@ int main(void)
 
     // DIMENSIONAL OVERFLOW
 
-    Dimension extreme_dim = {
-        .exponent = {[MASS] = INT64_MAX}
-    };
+    Dimension extreme_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = INT64_MAX});
 
     Quantity extreme = quantity_create(1.0, extreme_dim);
 
     assert(multiply(extreme, mass, &result)
     == QUANTITY_EXPONENT_OVERFLOW);
 
-    Dimension minimum_dim = {
-        .exponent = {[MASS] = INT64_MIN}
-    };
+    Dimension minimum_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = INT64_MIN});
 
     Quantity minimum = quantity_create(1.0, minimum_dim);
 
@@ -114,6 +104,16 @@ int main(void)
 
     assert(dimension_equal(
         result.dimension, dimensionless));
+
+    Dimension root = rdim_zero();
+    root.exponent[MASS] = (Rational){1, 2};
+    Quantity fractional = quantity_create(2, root);
+    assert(multiply(fractional, fractional, &result) == QUANTITY_OK);
+    assert(dimension_equal(result.dimension, mass_dim));
+    assert(divide(result, fractional, &result) == QUANTITY_OK);
+    assert(dimension_equal(result.dimension, root));
+    assert(add(result, mass, &result) == QUANTITY_DIMENSION_ERROR);
+    assert(result.magnitude == 2 && dimension_equal(result.dimension, root));
 
     printf("All arithmetic tests passed.\n");
 

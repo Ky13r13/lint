@@ -5,23 +5,15 @@
 
 int main(void)
 {
-    Dimension max_dim = {
-        .exponent = {[MASS] = INT64_MAX}
-    };
+    Dimension max_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = INT64_MAX});
 
-    Dimension min_dim = {
-        .exponent = {[MASS] = INT64_MIN}
-    };
+    Dimension min_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = INT64_MIN});
 
-    Dimension positive_dim = {
-        .exponent = {[MASS] = 1}
-    };
+    Dimension positive_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = 1});
 
-    Dimension negative_dim = {
-        .exponent = {[MASS] = -1}
-    };
+    Dimension negative_dim = dimension_from_integers((int64_t[DIMCOUNT]){[MASS] = -1});
 
-    Dimension zero_dim = {0};
+    Dimension zero_dim = rdim_zero();
 
     Quantity max = quantity_create(1.0, max_dim);
     Quantity min = quantity_create(1.0, min_dim);

@@ -1,0 +1,2 @@
+# expect: integer exponent must be an integer literal
+let x = m^1.0000000000000001
