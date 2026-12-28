@@ -7,9 +7,11 @@ Every numerical quantity has a dimension
 
 A dimensionless quantity has a zero dimensional vector 
 
+
+
 # 1.2
 
-Dimensions form an additive abelian group 
+Dimensions form an additive abelian group in Q vector space
 
 # 1.3 
 
