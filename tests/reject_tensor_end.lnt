@@ -1,0 +1,7 @@
+# expect: endpoints disagree
+frame lab
+frame body
+let R = [1,0,0;0,1,0;0,0,1]
+let T = tensor2(body,R)
+let q = rotation_quat(body,lab,[1,0,0,0])
+let y = transform_tensor(lab,body,q,T)

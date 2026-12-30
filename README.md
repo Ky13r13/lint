@@ -70,3 +70,14 @@ q (0,v) conjugate(q). The constructor forms a 3×3 row-vector matrix once.
 A literal row is checked at compile time. Runtime values are checked at
 construction. The norm must be finite and within 32 DBL_EPSILON of one.
 The constructor never silently rescales the input.
+
+### Physical tensors for rotational mechanics
+
+Use `tensor2(body, components)` for a homogeneous 3×3 Cartesian tensor whose
+two indices refer to the declared orthonormal frame. With a quaternion rotation
+from body to lab, `transform_tensor(body, lab, q, I)` changes both indices
+using Rᵀ I R. The reference point is fixed. For row-vector angular velocity,
+`tensor_apply(lab, I_lab, omega_lab)` computes omega_lab I_lab, carrying the
+sum of the tensor and vector dimension exponents. The constructor accepts
+general second-order tensors; symmetry and physical realizability of a supplied
+inertia matrix are caller responsibilities. See tests/inertia.lnt.

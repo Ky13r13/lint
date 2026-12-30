@@ -1,0 +1,9 @@
+frame body
+frame lab
+let I = tensor2(body, [2,0,0;0,3,0;0,0,5]*kg*m^2)
+let q = rotation_quat(body,lab,[0.9238795325112867,0,0,0.3826834323650898])
+let J = transform_tensor(body, lab, q, I)
+print J
+let omega = [1,0,0]*rad/s @frame lab
+let momentum = tensor_apply(lab, J, omega)
+print momentum

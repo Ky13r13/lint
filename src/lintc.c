@@ -164,6 +164,10 @@ static void gen(Node *n)
         new_const(n, &scale, 1);
         return;
     }
+    case N_TENSOR_ROTATE:
+        new_arr(n);
+        bput(&body, "    rotate_tensor(%s, %s, %s);\n", a, b, n->cname);
+        return;
     case N_QUAT:
         new_arr(n);
         bput(&body, "    quaternion_matrix(%s, %s);\n", a, n->cname);
@@ -226,7 +230,9 @@ static void gen_print(const Stmt *s)
     const Node *e = find_sym(s->name)->e;
     const Type *t = &e->t;
     char d[384];
-    if (t->is_transform)
+    if (t->is_tensor)
+        bput(&body, "    puts(\"%s [3x3] tensor %s @%s\");\n", s->name, dim_str(t->d, d, sizeof d), frame_str(t->frame));
+    else if (t->is_transform)
         bput(&body, "    puts(\"%s [%dx%d] transform %s -> %s\");\n", s->name, t->r, t->c,
              frame_str(t->source), frame_str(t->destination));
     else

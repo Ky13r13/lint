@@ -1,0 +1,6 @@
+J [3x3] tensor kg m^2 @lab
+  2.5 -0.5 0
+  -0.5 2.5 0
+  0 0 5
+momentum [1x3] kg m^2 s^-1 @lab
+  2.5 -0.5 0

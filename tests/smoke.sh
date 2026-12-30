@@ -139,4 +139,8 @@ EXPECTED
 diff -u "$OUT/expected" "$OUT/quat" || fail "quaternion convention"
 if printf '0 0 0 0\n' | "$OUT/p" >/dev/null 2>"$OUT/err"; then fail "zero quaternion"; fi
 grep -q 'unit quaternion' "$OUT/err" || fail "wrong quaternion diagnostic"
+build tests/inertia.lnt
+"$OUT/p" > "$OUT/inertia"
+diff -u tests/inertia.expected "$OUT/inertia" || fail "inertia tensor"
+
 echo "smoke: all checks passed"

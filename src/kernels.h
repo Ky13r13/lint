@@ -104,6 +104,18 @@ static inline void packed_matrix_product(const double *a, const double *b, doubl
     }
 }
 
+/* Row convention: form T R, then multiply by R-transpose on the left. */
+static inline void rotate_tensor(const double *tensor, const double *rotation, double *out)
+{
+    double intermediate[9], column[3], row[3];
+    packed_matrix_product(tensor, rotation, intermediate, 3, 3, 3, column);
+    for (int i = 0; i < 3; i++) {
+        for (int k = 0; k < 3; k++) row[k] = rotation[3*k+i];
+        for (int j = 0; j < 3; j++)
+            out[3*i+j] = inner_product(row, intermediate+j, 3, 3);
+    }
+}
+
 static inline void cross3(const double *x, const double *y, double *z)
 {
     for (int i = 0; i < 3; i++) {

@@ -116,6 +116,7 @@ static void check_transform(Node *n, bool application)
     int destination = endpoint(n->kids[1]);
     Node *map = n->kids[2];
     check(map);
+    if (map->t.is_tensor) die(n->line, "tensor cannot serve as a transform");
     if (!application) {
         bool quat = !strcmp(n->name, "rotation_quat");
         if (quat) {
@@ -129,6 +130,7 @@ static void check_transform(Node *n, bool application)
             die(n->line, "transform requires a frame-free dimensionless square matrix of size >= 2");
         n->t = map->t;
         n->t.is_transform = true;
+        n->t.is_rotation = quat;
         n->t.source = source;
         n->t.destination = destination;
         n->kind = quat ? N_QUAT : N_TRANSFORM;
@@ -141,12 +143,15 @@ static void check_transform(Node *n, bool application)
     check(value);
     if (!map->t.is_transform || map->t.source != source || map->t.destination != destination)
         die(n->line, "transform endpoints disagree with explicit application");
+    bool tensor = !strcmp(n->name, "transform_tensor");
+    if (tensor && !map->t.is_rotation) die(n->line, "tensor frame change requires a quaternion rotation");
+    if (value->t.is_tensor != tensor) die(n->line, "wrong operand kind for frame change");
     if (value->t.is_transform || value->t.frame != source)
         die(n->line, "input frame disagrees with transform source");
     if (value->t.c != map->t.r) die(n->line, "transform input shape mismatch");
     n->t = value->t;
     n->t.frame = destination;
-    n->kind = N_BIN;
+    n->kind = tensor ? N_TENSOR_ROTATE : N_BIN;
     n->op = '@';
     n->kids[0] = value;
     n->kids[1] = map;
@@ -155,14 +160,49 @@ static void check_transform(Node *n, bool application)
 
 void check(Node *n)
 {
-    if (n->kind == N_CALL && (!strcmp(n->name, "rotation_quat") || !strcmp(n->name, "transform") || !strcmp(n->name, "apply"))) {
-        check_transform(n, !strcmp(n->name, "apply"));
+    if (n->kind == N_CALL && !strcmp(n->name, "tensor2")) {
+        arity(n, 2);
+        int frame = endpoint(n->kids[0]);
+        Node *matrix = n->kids[1];
+        check(matrix);
+        Type t = matrix->t;
+        if (t.is_tensor || t.is_transform || t.frame != F_NONE || t.r != 3 || t.c != 3)
+            die(n->line, "tensor2 requires a frame-free 3x3 component matrix");
+        n->t = t;
+        n->t.is_tensor = true;
+        n->t.frame = frame;
+        n->kind = N_RETAG;
+        n->kids[0] = matrix;
+        n->nk = 1;
+        return;
+    }
+    if (n->kind == N_CALL && !strcmp(n->name, "tensor_apply")) {
+        arity(n, 3);
+        int frame = endpoint(n->kids[0]);
+        Node *tensor = n->kids[1], *value = n->kids[2];
+        check(tensor);
+        check(value);
+        if (!tensor->t.is_tensor || value->t.is_tensor || value->t.is_transform ||
+            value->t.c != 3 || tensor->t.frame != frame || value->t.frame != frame)
+            die(n->line, "tensor_apply requires a tensor and vector rows in the named frame");
+        n->t = value->t;
+        check_exponents(n->line, rdim_add(value->t.d, tensor->t.d, &n->t.d));
+        n->kind = N_BIN;
+        n->op = '@';
+        n->kids[0] = value;
+        n->kids[1] = tensor;
+        n->nk = 2;
+        return;
+    }
+    if (n->kind == N_CALL && (!strcmp(n->name, "rotation_quat") || !strcmp(n->name, "transform_tensor") || !strcmp(n->name, "transform") || !strcmp(n->name, "apply"))) {
+        check_transform(n, !strcmp(n->name, "apply") || !strcmp(n->name, "transform_tensor"));
         return;
     }
     if (!(n->kind == N_CALL && !strcmp(n->name, "read")))
         for (int i = 0; i < n->nk; i++) check(n->kids[i]);
     for (int i = 0; i < n->nk; i++)
-        if (n->kids[i]->t.is_transform) die(n->line, "typed transform requires explicit apply");
+        if (n->kids[i]->t.is_tensor) die(n->line, "use explicit tensor operations");
+        else if (n->kids[i]->t.is_transform) die(n->line, "typed transform requires explicit apply");
     Type *t = &n->t;
     const Type *a = n->nk > 0 ? &n->kids[0]->t : NULL;
     const Type *b = n->nk > 1 ? &n->kids[1]->t : NULL;

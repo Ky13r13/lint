@@ -13,12 +13,12 @@ enum { MAX_ELEMS = 1000000 };
 enum { MAX_FRAMES = 64, MAX_SYMS = 1024, NAME_LEN = 64 };
 
 /* Q[RxC](d, f) */
-typedef struct { int r, c; RationalDimension d; int frame; bool is_transform; int source, destination; } Type;
+typedef struct { int r, c; RationalDimension d; int frame; bool is_transform, is_rotation, is_tensor; int source, destination; } Type;
 
 /* R2 unit constants; scaled units are normalized to SI at the literal site. */
 typedef struct { const char *name; int axis; double scale; } Unit;
 
-enum { N_NUM, N_VAR, N_MAT, N_BIN, N_NEG, N_POW, N_CALL, N_INDEX, N_TRANSFORM, N_QUAT, N_RETAG };
+enum { N_NUM, N_VAR, N_MAT, N_BIN, N_NEG, N_POW, N_CALL, N_INDEX, N_TRANSFORM, N_QUAT, N_TENSOR_ROTATE, N_RETAG };
 typedef struct Node {
     int kind, line, op, ival;   /* op: '+','-','*','/','@'; ival: power, row index, or integer-token flag */
     double num;
