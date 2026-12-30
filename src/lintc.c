@@ -164,6 +164,7 @@ static void gen(Node *n)
         new_const(n, &scale, 1);
         return;
     }
+    case N_TRANSFORM:
     case N_RETAG: strcpy(n->cname, a); return; /* frames are erased */
     }
     new_arr(n);
@@ -221,7 +222,11 @@ static void gen_print(const Stmt *s)
     const Node *e = find_sym(s->name)->e;
     const Type *t = &e->t;
     char d[384];
-    bput(&body, "    puts(\"%s [%dx%d] %s%s%s\");\n", s->name, t->r, t->c, dim_str(t->d, d, sizeof d),
+    if (t->is_transform)
+        bput(&body, "    puts(\"%s [%dx%d] transform %s -> %s\");\n", s->name, t->r, t->c,
+             frame_str(t->source), frame_str(t->destination));
+    else
+        bput(&body, "    puts(\"%s [%dx%d] %s%s%s\");\n", s->name, t->r, t->c, dim_str(t->d, d, sizeof d),
          t->frame == F_NONE ? "" : " @", t->frame == F_NONE ? "" : frame_str(t->frame));
     bput(&body, "    for (int i = 0; i < %d; i++) {\n        fputs(\" \", stdout);\n"
                 "        for (int j = 0; j < %d; j++) printf(\" %%g\", %s[i * %d + j]);\n"

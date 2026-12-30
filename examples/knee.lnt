@@ -21,9 +21,9 @@ let angle0 = included_angle[0]
 print angle0
 
 # rotate the shank series into a body frame: [4x3] @ [3x3] (90 deg about z).
-# The product's frame is '?' (F6), so the result has to be retagged with @frame (F8).
+# Row coordinates multiply the map on the right.
 let R = [0,-1,0; 1,0,0; 0,0,1]
-let shank_body = shank @ R @frame body
+let shank_body = apply(lab, body, transform(lab, body, R), shank)
 let rot0 = shank_body[0]
 print rot0
 # 'print included_angle' or 'print shank_body' shows every frame.

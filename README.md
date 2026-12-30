@@ -24,7 +24,7 @@ The compiler assigns one exact seven-axis rational dimension to a homogeneous ma
 |---|---|
 | `X + Y`, `X - Y` | Shape, dimension and frame must match. Two unknown frames do not establish a match. |
 | `s * X`, `X / s` | A frame-free scalar scales each entry. Exponents add or subtract and the matrix keeps its frame. |
-| `X @ Y` | Inner sizes match. Exponents add. A product involving a framed operand has unknown output frame. |
+| `X @ Y` | Inner sizes match. Exponents add. Framed operands require explicit application of a typed transform. |
 | `X @frame lab` | The programmer asserts a declared frame for unframed or unknown coordinates. A named frame cannot be relabeled as another. |
 | `dot`, `cross`, `angle` | Pair corresponding rows with matching frames and shapes. Dot and cross add exponents. Cross retains the frame. Angle and cross require three components. |
 | `norm`, `diff` | Norm returns one frame-independent magnitude per row. Diff subtracts adjacent rows and keeps the dimension and frame. |
@@ -32,7 +32,7 @@ The compiler assigns one exact seven-axis rational dimension to a homogeneous ma
 
 The experimental kernels use iterated `hypot` for row norms, compensated accumulation of rounded products for dot and matrix products, and independently scaled vectors for 3D angles. The numerical regression tests include cancellation and tiny and large orthogonal vectors. Finite precision still limits resolution, especially near parallel vectors. Product overflow or underflow to zero is reported at the operation where it occurs, even if a later sum could cancel an intermediate. Use standard floating-point compilation flags for this contract.
 
-The knee example computes the unsigned included angle between two marker segments. Its body-frame annotation is a trusted assertion about the supplied matrix. Review project-track and numerical claims using the axioms reviewer described in `AGENTS.md`.
+The knee example computes the unsigned included angle between two marker segments. Its transform declares lab as source and body as destination. Review project-track and numerical claims using the axioms reviewer described in `AGENTS.md`.
 
 A unit with magnitude one reuses the operand's numeric storage. A scaled unit on a fresh read converts the buffer in place after input validation. A scaled unit on a named matrix keeps its original values available. Run `python3 research/bench_units.py /path/to/baseline/lintc build/lintc` to compare two compiler builds. The benchmark reports declared array bytes and median process wall time in milliseconds, including text input, and checks the printed row against its expected value. It measures unit handling, independently of matrix multiplication.
 
@@ -49,3 +49,17 @@ The default is eager conversion. Moving a scale changes rounding and can expose 
 For additional precision, the experimental priority is to compensate rounded products as well as sums. For finite products in a suitable exponent range, `fma(a,b,-p)` recovers the rounding residual of `p=a*b`. Exponent management and higher-precision storage are separate problems. See Ogita, Rump and Oishi, *Accurate Sum and Dot Product* (2005), and the GNU MPFR manual for multiple-precision reference arithmetic.
 
 Additional rectangular measurements with GCC -O2 found 21–35% lower kernel CPU time on 32–96 × 384 × 512 shapes and 7–10% at 64 × 384 × 513, across ordinary dyadic and cancellation inputs. The wide-output packed path now also admits at least 32 rows, 384 inner elements and 512 output columns, with the existing 1024-element scratch bound. All packed and strided results matched the independent fixed-point reference on these inputs.
+
+
+### Typed coordinate transformations
+
+Declare endpoint names with `frame`. Bind a linear map with
+`let T = transform(lab, body, R)`, then use
+`let v_body = apply(lab, body, T, v_lab)`. Both endpoint names are mandatory
+at both sites. Input rows must carry the declared source frame. The result
+carries the explicitly requested destination and preserves its physical dimension.
+Chain applications by explicitly naming both endpoints at each step.
+Initial coordinate labels and matrix coefficients are supplied by the caller.
+R is a dimensionless square matrix of size at least two. Lint uses row coordinates
+and evaluates v_body = v_lab @ R. A transform declaration does not certify
+orthogonality, invertibility, sensor calibration, or translation.

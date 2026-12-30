@@ -100,10 +100,60 @@ static void check_call(Node *n, Type *t, const Type *a, const Type *b)
     }
 }
 
+static int endpoint(Node *n)
+{
+    int frame = n->kind == N_VAR ? find_frame(n->name) : F_UNKNOWN;
+    if (frame < 0) die(n->line, "expected a declared frame name");
+    return frame;
+}
+
+/* Resolve the two explicit frame arguments before lowering to numeric AST nodes. */
+static void check_transform(Node *n, bool application)
+{
+    arity(n, application ? 4 : 3);
+    int source = endpoint(n->kids[0]);
+    int destination = endpoint(n->kids[1]);
+    Node *map = n->kids[2];
+    check(map);
+    if (!application) {
+        if (map->t.is_transform || map->t.frame != F_NONE || map->t.r != map->t.c ||
+            map->t.r < 2 || !rdim_equal(map->t.d, rdim_zero()))
+            die(n->line, "transform requires a frame-free dimensionless square matrix of size >= 2");
+        n->t = map->t;
+        n->t.is_transform = true;
+        n->t.source = source;
+        n->t.destination = destination;
+        n->kind = N_TRANSFORM;
+        n->kids[0] = map;
+        n->nk = 1;
+        return;
+    }
+    Node *value = n->kids[3];
+    check(value);
+    if (!map->t.is_transform || map->t.source != source || map->t.destination != destination)
+        die(n->line, "transform endpoints disagree with explicit application");
+    if (value->t.is_transform || value->t.frame != source)
+        die(n->line, "input frame disagrees with transform source");
+    if (value->t.c != map->t.r) die(n->line, "transform input shape mismatch");
+    n->t = value->t;
+    n->t.frame = destination;
+    n->kind = N_BIN;
+    n->op = '@';
+    n->kids[0] = value;
+    n->kids[1] = map;
+    n->nk = 2;
+}
+
 void check(Node *n)
 {
+    if (n->kind == N_CALL && (!strcmp(n->name, "transform") || !strcmp(n->name, "apply"))) {
+        check_transform(n, !strcmp(n->name, "apply"));
+        return;
+    }
     if (!(n->kind == N_CALL && !strcmp(n->name, "read")))
         for (int i = 0; i < n->nk; i++) check(n->kids[i]);
+    for (int i = 0; i < n->nk; i++)
+        if (n->kids[i]->t.is_transform) die(n->line, "typed transform requires explicit apply");
     Type *t = &n->t;
     const Type *a = n->nk > 0 ? &n->kids[0]->t : NULL;
     const Type *b = n->nk > 1 ? &n->kids[1]->t : NULL;
@@ -165,7 +215,8 @@ void check(Node *n)
             t->r = a->r;
             t->c = b->c;
             check_exponents(n->line, rdim_add(a->d, b->d, &t->d));
-            t->frame = a->frame == F_NONE && b->frame == F_NONE ? F_NONE : F_UNKNOWN;
+            if (a->frame != F_NONE || b->frame != F_NONE)
+                die(n->line, "framed matrix product requires explicit apply");
             break;
         }
         break;

@@ -1,0 +1,6 @@
+# expect: takes 4
+frame lab
+frame body
+let T = transform(lab, body, [0,1;-1,0])
+let x = [1,0] @frame lab
+let y = apply(T, x)

@@ -1,4 +1,4 @@
-# expect: assert a frame with '@frame'
+# expect: framed matrix product requires explicit apply
 # F3/F6: after a rotation the frame is '?', and '?' + '?' must be rejected.
 frame lab
 let p = [1,2,3]*m @frame lab

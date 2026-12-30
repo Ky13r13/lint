@@ -1,0 +1,6 @@
+# expect: requires explicit apply
+frame lab
+frame body
+let T = transform(lab, body, [0,1;-1,0])
+let x = [1,0] @frame lab
+let y = x @ T
