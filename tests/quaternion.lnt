@@ -1,0 +1,12 @@
+frame sensor
+frame body
+let q = rotation_quat(sensor, body, [0.7071067811865476,0,0,0.7071067811865476])
+let r = transform(sensor, body, [0,1,0;-1,0,0;0,0,1])
+let axes = [1,0,0;0,1,0;0,0,1]*m @frame sensor
+let rotated = apply(sensor,body,q,axes)
+let reference = apply(sensor,body,r,axes)
+print rotated
+print reference
+let telemetry = rotation_quat(sensor,body,read(1,4))
+let result = apply(sensor,body,telemetry,axes)
+print result

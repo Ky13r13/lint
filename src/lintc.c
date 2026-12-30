@@ -164,6 +164,10 @@ static void gen(Node *n)
         new_const(n, &scale, 1);
         return;
     }
+    case N_QUAT:
+        new_arr(n);
+        bput(&body, "    quaternion_matrix(%s, %s);\n", a, n->cname);
+        return;
     case N_TRANSFORM:
     case N_RETAG: strcpy(n->cname, a); return; /* frames are erased */
     }

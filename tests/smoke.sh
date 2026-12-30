@@ -120,4 +120,23 @@ printf 'z [1x1] m^2\n  0.00023\n' | diff - "$OUT/z" || fail "deferred scale or d
 if printf '1e308 0 10 0\n' | "$OUT/p" > /dev/null 2>"$OUT/err"; then fail "raw overflow missed"; fi
 grep -q 'nonfinite magnitude' "$OUT/err" || fail "wrong raw overflow diagnostic"
 
+build tests/quaternion.lnt
+printf '1 0 0 0\n' | "$OUT/p" > "$OUT/quat"
+cat > "$OUT/expected" <<'EXPECTED'
+rotated [3x3] m @body
+  0 1 0
+  -1 0 0
+  0 0 1
+reference [3x3] m @body
+  0 1 0
+  -1 0 0
+  0 0 1
+result [3x3] m @body
+  1 0 0
+  0 1 0
+  0 0 1
+EXPECTED
+diff -u "$OUT/expected" "$OUT/quat" || fail "quaternion convention"
+if printf '0 0 0 0\n' | "$OUT/p" >/dev/null 2>"$OUT/err"; then fail "zero quaternion"; fi
+grep -q 'unit quaternion' "$OUT/err" || fail "wrong quaternion diagnostic"
 echo "smoke: all checks passed"

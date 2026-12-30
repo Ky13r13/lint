@@ -18,7 +18,7 @@ typedef struct { int r, c; RationalDimension d; int frame; bool is_transform; in
 /* R2 unit constants; scaled units are normalized to SI at the literal site. */
 typedef struct { const char *name; int axis; double scale; } Unit;
 
-enum { N_NUM, N_VAR, N_MAT, N_BIN, N_NEG, N_POW, N_CALL, N_INDEX, N_TRANSFORM, N_RETAG };
+enum { N_NUM, N_VAR, N_MAT, N_BIN, N_NEG, N_POW, N_CALL, N_INDEX, N_TRANSFORM, N_QUAT, N_RETAG };
 typedef struct Node {
     int kind, line, op, ival;   /* op: '+','-','*','/','@'; ival: power, row index, or integer-token flag */
     double num;

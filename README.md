@@ -63,3 +63,10 @@ Initial coordinate labels and matrix coefficients are supplied by the caller.
 R is a dimensionless square matrix of size at least two. Lint uses row coordinates
 and evaluates v_body = v_lab @ R. A transform declaration does not certify
 orthogonality, invertibility, sensor calibration, or translation.
+
+Use `rotation_quat(sensor, body, [w,x,y,z])` as a typed map in
+`apply(sensor, body, q, v)`. The scalar-first Hamilton convention applies
+q (0,v) conjugate(q). The constructor forms a 3×3 row-vector matrix once.
+A literal row is checked at compile time. Runtime values are checked at
+construction. The norm must be finite and within 32 DBL_EPSILON of one.
+The constructor never silently rescales the input.

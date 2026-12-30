@@ -1,0 +1,4 @@
+# expect: 1x4
+frame a
+frame b
+let q = rotation_quat(a,b,[1,0,0])

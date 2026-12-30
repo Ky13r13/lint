@@ -33,5 +33,16 @@ int main(void)
         double b[] = {0, ldexp(1, -k), 0};
         assert(fabs(angle3(a,b) - 0x1.921fb54442d18p+0) <= 2 * DBL_EPSILON);
     }
+    double h = sqrt(0.5);
+    double quarter_turn[] = {h, 0, 0, h};
+    double opposite_sign[] = {-h, 0, 0, -h};
+    double expected[] = {0,1,0, -1,0,0, 0,0,1};
+    double rotation[9], equivalent[9];
+    quaternion_matrix(quarter_turn, rotation);
+    quaternion_matrix(opposite_sign, equivalent);
+    for (int i = 0; i < 9; i++) {
+        assert(fabs(rotation[i] - expected[i]) <= 4 * DBL_EPSILON);
+        assert(rotation[i] == equivalent[i]);
+    }
     puts("Binary64 accuracy checks passed.");
 }

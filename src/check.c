@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "lintc.h"
+#include "kernels.h"
 
 Sym syms[MAX_SYMS];
 int nsyms;
@@ -116,14 +117,22 @@ static void check_transform(Node *n, bool application)
     Node *map = n->kids[2];
     check(map);
     if (!application) {
-        if (map->t.is_transform || map->t.frame != F_NONE || map->t.r != map->t.c ||
+        bool quat = !strcmp(n->name, "rotation_quat");
+        if (quat) {
+            if (map->t.is_transform || map->t.frame != F_NONE || map->t.r != 1 ||
+                map->t.c != 4 || !rdim_equal(map->t.d, rdim_zero()))
+                die(n->line, "rotation_quat requires a frame-free dimensionless 1x4 row");
+            if (map->kind == N_MAT && !unit_quaternion(map->vals))
+                die(n->line, "rotation_quat requires a unit quaternion");
+        } else if (map->t.is_transform || map->t.frame != F_NONE || map->t.r != map->t.c ||
             map->t.r < 2 || !rdim_equal(map->t.d, rdim_zero()))
             die(n->line, "transform requires a frame-free dimensionless square matrix of size >= 2");
         n->t = map->t;
         n->t.is_transform = true;
         n->t.source = source;
         n->t.destination = destination;
-        n->kind = N_TRANSFORM;
+        n->kind = quat ? N_QUAT : N_TRANSFORM;
+        if (quat) n->t.r = n->t.c = 3;
         n->kids[0] = map;
         n->nk = 1;
         return;
@@ -146,7 +155,7 @@ static void check_transform(Node *n, bool application)
 
 void check(Node *n)
 {
-    if (n->kind == N_CALL && (!strcmp(n->name, "transform") || !strcmp(n->name, "apply"))) {
+    if (n->kind == N_CALL && (!strcmp(n->name, "rotation_quat") || !strcmp(n->name, "transform") || !strcmp(n->name, "apply"))) {
         check_transform(n, !strcmp(n->name, "apply"));
         return;
     }

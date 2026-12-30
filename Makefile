@@ -11,7 +11,7 @@ all: build/lintc
 build:
 	mkdir -p $@
 
-build/lintc: $(COMPILER) src/lintc.h src/quantity.h src/precision.h research/rational*.h | build
+build/lintc: $(COMPILER) src/kernels.h src/lintc.h src/quantity.h src/precision.h research/rational*.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(COMPILER) $(LDFLAGS) -lm -o $@
 
 $(SCALAR_TESTS): build/%: src/%.c src/quantity.c src/quantity.h src/precision.h $(RATIONAL) research/rational*.h | build

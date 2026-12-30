@@ -1,0 +1,4 @@
+# expect: dimensionless
+frame a
+frame b
+let q = rotation_quat(a,b,[1,0,0,0]*m)

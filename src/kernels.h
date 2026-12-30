@@ -14,6 +14,28 @@ static inline void numeric_error(const char *reason)
     exit(EXIT_FAILURE);
 }
 
+static inline int unit_quaternion(const double *q)
+{
+    double norm = hypot(hypot(q[0], q[1]), hypot(q[2], q[3]));
+    return isfinite(norm) && fabs(norm - 1.0) <= 32 * DBL_EPSILON;
+}
+
+/* Row-vector matrix for the vector part of q (0,v) conjugate(q). */
+static inline void quaternion_matrix(const double *q, double *r)
+{
+    if (!unit_quaternion(q)) numeric_error("rotation_quat requires a unit quaternion");
+    double w = q[0], x = q[1], y = q[2], z = q[3];
+    r[0] = (w*w + x*x) - (y*y + z*z);
+    r[1] = 2*(x*y + w*z);
+    r[2] = 2*(x*z - w*y);
+    r[3] = 2*(x*y - w*z);
+    r[4] = (w*w + y*y) - (x*x + z*z);
+    r[5] = 2*(y*z + w*x);
+    r[6] = 2*(x*z + w*y);
+    r[7] = 2*(y*z - w*x);
+    r[8] = (w*w + z*z) - (x*x + y*y);
+}
+
 static inline double finite_result(double x)
 {
     if (!isfinite(x)) numeric_error("nonfinite magnitude");
